@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - GreenEyes</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #ffffff; color: #333; }
+        
+        /* Navbar */
+        .navbar {
+            background-color: #0F8A43;
+            color: white;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo { font-size: 22px; font-weight: bold; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .navbar .logo img { height: 28px; object-fit: contain; } 
+        
+        /* Cụm menu bên phải */
+        .navbar-right { display: flex; align-items: center; gap: 40px; }
+        .navbar .nav-links { display: flex; gap: 40px; font-weight: 500; font-size: 15px; }
+        .navbar .nav-links a { color: white; text-decoration: none; cursor: pointer; transition: opacity 0.2s; }
+        .navbar .nav-links a:hover { opacity: 0.8; }
+        
+        .navbar .call-btn { border: 1px solid white; padding: 8px 24px; border-radius: 20px; font-size: 14px; cursor: pointer; transition: background 0.3s; }
+        .navbar .call-btn:hover { background-color: rgba(255,255,255,0.1); }
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 80px 120px;
+            min-height: calc(100vh - 120px);
+            background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('static/images/map_bg.png'); 
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .left-content { width: 50%; max-width: 450px; }
+        .login-box { background: transparent; width: 100%; }
+        
+        .back-link { display: inline-block; text-decoration: none; color: #0F8A43; margin-bottom: 20px; font-size: 15px; }
+        .back-link:hover { text-decoration: underline; }
+        .login-box h2 { color: #0F8A43; margin-bottom: 25px; font-size: 28px; }
+        
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; font-size: 14.5px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 15px; }
+        .form-group input:focus { border-color: #0F8A43; outline: none; }
+        .toggle-password { position: absolute; right: 15px; top: 38px; cursor: pointer; color: #6c757d; font-size: 14px; font-weight: 500; }
+        
+        .btn-login { width: 100%; background-color: #0F8A43; color: white; border: none; padding: 14px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-login:hover { opacity: 0.9; }
+        .forgot-password { display: block; text-align: left; margin-top: 15px; text-decoration: none; color: #6c757d; font-size: 14px; }
+        
+        .right-content { width: 45%; display: flex; justify-content: flex-end; }
+        .right-content img { width: 100%; max-width: 450px; object-fit: contain; }
+
+        .footer { background-color: #0F8A43; color: white; text-align: left; padding: 15px 60px; position: fixed; bottom: 0; width: 100%; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+    
+    /* Nút Hamburger ẩn trên máy tính */
+        .menu-toggle {
+            display: none;
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1;
+        }
+
+        /* Responsive cho điện thoại (<= 768px) */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 14px 20px;
+                position: relative;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            /* Menu xổ xuống màu xanh lá */
+            .navbar-right {
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0;
+                position: absolute;
+                top: 100%;
+                right: 0;
+                width: 210px;
+                background-color: #0F8A43;
+                padding: 10px 0 18px 0;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+                z-index: 1000;
+            }
+
+            .navbar-right.show {
+                display: flex;
+            }
+
+            .navbar .nav-links {
+                flex-direction: column;
+                gap: 0;
+                width: 100%;
+            }
+
+            .navbar .nav-links a {
+                padding: 12px 24px;
+                width: 100%;
+                display: block;
+            }
+
+            .navbar .nav-links a:hover {
+                background-color: rgba(255, 255, 255, 0.12);
+            }
+
+            .navbar .call-btn {
+                border: none;
+                border-radius: 0;
+                padding: 12px 24px;
+                width: 100%;
+                font-size: 15px;
+                font-weight: 500;
+            }
+
+            /* Bố cục nội dung chính trên điện thoại */
+            .container {
+                flex-direction: column;
+                justify-content: center;
+                padding: 30px 24px 90px 24px;
+                min-height: calc(100vh - 60px);
+            }
+
+            .left-content {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .left-content h1 {
+                text-align: center;
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+
+            .left-content p {
+                text-align: center;
+                font-size: 14.5px;
+                margin-bottom: 28px;
+            }
+
+            .login-box h2 {
+                text-align: center;
+                font-size: 24px;
+            }
+
+            .btn-group {
+                max-width: 100%;
+            }
+
+            /* Ẩn hình minh họa bên phải */
+            .right-content {
+                display: none;
+            }
+
+            /* Footer gọn lại */
+            .footer {
+                padding: 12px 20px;
+                font-size: 12.5px;
+            }
+        }
+    
+    </style>
+    
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="static/images/logo.png">
+            GreenEye
+        </div>
+
+        <div class="menu-toggle" onclick="toggleMobileMenu()">☰</div>
+        
+        <div class="navbar-right" id="navbarRight">
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="#">Features</a>
+                <a href="#">About Us</a>
+                <a href="#">Contact</a>
+            </div>
+            <div class="call-btn">Call Us</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="left-content">
+            <div class="login-box">
+                <a href="index.html" class="back-link">↩ Quay lại</a>
+                <h2>Đăng nhập</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Số điện thoại</label>
+                        <input type="text" id="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="password" required>
+                        <span class="toggle-password" onclick="togglePassword()">Ẩn</span>
+                    </div>
+                    <button type="submit" class="btn-login">Đăng nhập</button>
+                    <a href="#" class="forgot-password">Quên mật khẩu</a>
+                </form>
+            </div>
+        </div>
+        
+        <div class="right-content">
+            <img src="static/images/illustration.png" alt="Illustration">
+        </div>
+    </div>
+
+    <div class="footer">
+        <span>📔</span> Đồ án Tổng hợp - Công nghệ phần mềm - L07 - Nhóm 4
+    </div>
+
+    <script>
+        function togglePassword() {
+            const pwd = document.getElementById('password');
+            const btn = document.querySelector('.toggle-password');
+            if (pwd.type === "password") { pwd.type = "text"; btn.textContent = "Hiện"; } 
+            else { pwd.type = "password"; btn.textContent = "Ẩn"; }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            try {
+                
+                const response = await fetch('/api/login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Lưu Token vào sessionStorage
+                    sessionStorage.setItem('access_token', result.access_token);
+                    
+                    showToast("Đăng nhập thành công", "success", result.role === 'Staff' ? 'staff_home.html' : 'citizen_home.html');
+                    
+                } else { 
+                    showToast("Lỗi: " + result.error, "error"); 
+                }
+            } catch (error) { 
+                showToast("Lỗi kết nối Server.", "error"); 
+            }
+        });
+        function toggleMobileMenu() {
+            document.getElementById('navbarRight').classList.toggle('show');
+        }
+    </script>
+    <script src="toast.js"></script>
+</body>
+</html>

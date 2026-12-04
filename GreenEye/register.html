@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - GreenEyes</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #ffffff; color: #333; }
+        
+        /* Navbar */
+        .navbar {
+            background-color: #0F8A43;
+            color: white;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo { font-size: 22px; font-weight: bold; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .navbar .logo img { height: 28px; object-fit: contain; }
+        
+        
+        /* Cụm menu bên phải */
+        .navbar-right { display: flex; align-items: center; gap: 40px; }
+        .navbar .nav-links { display: flex; gap: 40px; font-weight: 500; font-size: 15px; }
+        .navbar .nav-links a { color: white; text-decoration: none; cursor: pointer; transition: opacity 0.2s; }
+        .navbar .nav-links a:hover { opacity: 0.8; }
+        
+        .navbar .call-btn { border: 1px solid white; padding: 8px 24px; border-radius: 20px; font-size: 14px; cursor: pointer; transition: background 0.3s; }
+        .navbar .call-btn:hover { background-color: rgba(255,255,255,0.1); }
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 80px 120px;
+            min-height: calc(100vh - 120px);
+            background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('static/images/map_bg.png'); 
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .left-content { width: 50%; max-width: 450px; }
+        .register-box { background: transparent; width: 100%; }
+        
+        .back-link { display: inline-block; text-decoration: none; color: #0F8A43; margin-bottom: 20px; font-size: 15px; cursor: pointer; }
+        .back-link:hover { text-decoration: underline; }
+        .register-box h2 { color: #0F8A43; margin-bottom: 25px; font-size: 26px; }
+        
+        #step-1 { display: flex; flex-direction: column; gap: 16px; }
+        .btn-role { width: 100%; background-color: #0F8A43; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer; }
+        .btn-role:hover { opacity: 0.9; }
+
+        #step-2 { display: none; }
+        .form-group { margin-bottom: 15px; position: relative; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 500; color: #333; font-size: 14px; }
+        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 14px; }
+        .form-group input:focus { border-color: #0F8A43; outline: none; }
+        .btn-submit { width: 100%; background-color: #0F8A43; color: white; border: none; padding: 14px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-submit:hover { opacity: 0.9; }
+        
+        .right-content { width: 45%; display: flex; justify-content: flex-end; }
+        .right-content img { width: 100%; max-width: 450px; object-fit: contain; }
+
+        .footer { background-color: #0F8A43; color: white; text-align: left; padding: 15px 60px; position: fixed; bottom: 0; width: 100%; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+    
+    /* Nút Hamburger ẩn trên máy tính */
+        .menu-toggle {
+            display: none;
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1;
+        }
+
+        /* Responsive cho điện thoại (<= 768px) */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 14px 20px;
+                position: relative;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            /* Menu xổ xuống màu xanh lá bên phải */
+            .navbar-right {
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0;
+                position: absolute;
+                top: 100%;
+                right: 0;
+                width: 210px;
+                background-color: #0F8A43;
+                padding: 10px 0 18px 0;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+                z-index: 1000;
+            }
+
+            .navbar-right.show {
+                display: flex;
+            }
+
+            .navbar .nav-links {
+                flex-direction: column;
+                gap: 0;
+                width: 100%;
+            }
+
+            .navbar .nav-links a {
+                padding: 12px 24px;
+                width: 100%;
+                display: block;
+            }
+
+            .navbar .nav-links a:hover {
+                background-color: rgba(255, 255, 255, 0.12);
+            }
+
+            .navbar .call-btn {
+                border: none;
+                border-radius: 0;
+                padding: 12px 24px;
+                width: 100%;
+                font-size: 15px;
+                font-weight: 500;
+            }
+
+            /* Bố cục nội dung chính trên điện thoại */
+            .container {
+                flex-direction: column;
+                justify-content: center;
+                padding: 30px 24px 90px 24px;
+                min-height: calc(100vh - 60px);
+            }
+
+            .left-content {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .left-content h1 {
+                text-align: center;
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+
+            .left-content p {
+                text-align: center;
+                font-size: 14.5px;
+                margin-bottom: 28px;
+            }
+
+            .login-box h2 {
+                text-align: center;
+                font-size: 24px;
+            }
+
+            .btn-group {
+                max-width: 100%;
+            }
+
+            /* Ẩn hình minh họa bên phải */
+            .right-content {
+                display: none;
+            }
+
+            /* Footer gọn lại */
+            .footer {
+                padding: 12px 20px;
+                font-size: 12.5px;
+            }
+        }
+    
+    </style>
+    
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="static/images/logo.png">
+            GreenEye
+        </div>
+
+        <div class="menu-toggle" onclick="toggleMobileMenu()">☰</div>
+        
+        <div class="navbar-right" id="navbarRight">
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="#">Features</a>
+                <a href="#">About Us</a>
+                <a href="#">Contact</a>
+            </div>
+            <div class="call-btn">Call Us</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="left-content">
+            <div class="register-box">
+                <div id="step-1">
+                    <a href="index.html" class="back-link">↩ Quay lại</a>
+                    <h2>Chọn đối tượng đăng kí</h2>
+                    <button class="btn-role" onclick="selectRole('Staff')">Đăng kí Cán bộ quản lí</button>
+                    <button class="btn-role" onclick="selectRole('Citizen')">Đăng kí Người dân</button>
+                </div>
+
+                <div id="step-2">
+                    <a onclick="goBackToStep1()" class="back-link">↩ Quay lại</a>
+                    <h2 id="form-title">Đăng kí</h2>
+                    <form id="registerForm">
+                        <div class="form-group"><label>Số điện thoại</label><input type="text" id="phone" required></div>
+                        <div class="form-group"><label>Họ và tên</label><input type="text" id="fullname" required></div>
+                        <div class="form-group"><label>Mật khẩu</label><input type="password" id="password" required></div>
+                        <div class="form-group"><label>Nhập lại mật khẩu</label><input type="password" id="confirm_password" required></div>
+                        <button type="submit" class="btn-submit">Đăng kí</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="right-content">
+            <img src="static/images/illustration.png" alt="Illustration">
+        </div>
+    </div>
+
+    <div class="footer">
+        <span>📔</span> Đồ án Tổng hợp - Công nghệ phần mềm - L07 - Nhóm 4
+    </div>
+
+    <script>
+        let selectedRole = "";
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('step-1').style.display = 'none';
+            document.getElementById('step-2').style.display = 'block';
+            document.getElementById('form-title').innerText = role === 'Citizen' ? 'Đăng kí Người dân' : 'Đăng kí Cán bộ quản lí';
+        }
+        function goBackToStep1() {
+            document.getElementById('step-2').style.display = 'none';
+            document.getElementById('step-1').style.display = 'flex';
+            document.getElementById('registerForm').reset();
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const phone = document.getElementById('phone').value;
+            const fullname = document.getElementById('fullname').value;
+            const password = document.getElementById('password').value;
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/;
+            if (!passwordRegex.test(password)) {
+                showToast("Mật khẩu phải tối thiểu 6 kí tự, gồm ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số!", "error");
+                return;
+            }
+            if (password !== document.getElementById('confirm_password').value) { showToast("Mật khẩu không khớp", "error"); return; }
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, fullname, password, role: selectedRole })
+                });
+                if (response.ok) {
+                    showToast("Đăng kí thành công", "success", "login.html");
+                } else { showToast("Lỗi: " + (await response.json()).error, "error"); }
+            } catch (error) { showToast("Lỗi kết nối Server.", "error"); }
+        });
+        function toggleMobileMenu() {
+            document.getElementById('navbarRight').classList.toggle('show');
+        }
+    </script>
+    <script src="toast.js"></script>
+</body>
+</html>

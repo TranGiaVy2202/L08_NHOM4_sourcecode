@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Cây - GreenEyes</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; height: 100vh; overflow: hidden; background-color: #ffffff; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: #EBF5F0; display: flex; flex-direction: column; padding-top: 20px; border-right: 1px solid #e0e0e0; z-index: 1000; }
+        .sidebar-header { padding: 0 25px 30px 25px; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: bold; color: #0F8A43; cursor: pointer; }
+        .sidebar-header img { height: 30px; }
+        
+        .nav-menu { list-style: none; padding: 0 15px; flex: 1; }
+        .nav-item { padding: 12px 15px; display: flex; align-items: center; gap: 15px; color: #333; cursor: pointer; text-decoration: none; font-weight: 500; font-size: 15.5px; border-radius: 8px; margin-bottom: 5px; transition: background 0.2s; }
+        .nav-item:hover { background-color: #dcece3; }
+        .nav-item.active { background-color: #DDEBE3; color: #000; }
+        .nav-icon { width: 22px; height: 22px; object-fit: contain; }
+
+        .nav-dropdown { display: none; flex-direction: column; padding-left: 52px; margin-bottom: 5px; }
+        .nav-dropdown.show { display: flex; }
+        .dropdown-item { padding: 8px 0; color: #555; text-decoration: none; font-size: 14.5px; transition: color 0.2s; }
+        .dropdown-item:hover { color: #0F8A43; }
+        .dropdown-item.active { font-weight: bold; color: #0F8A43; }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 30px 50px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        
+        /* Top Bar */
+        .top-bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .user-info { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; color: #000; }
+        .user-info img { width: 30px; height: 30px; }
+        .location-info { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #000; background-color: #F0F2F1; padding: 8px 16px; border-radius: 20px; }
+        .location-info img { width: 18px; height: 18px; }
+
+        /* Toolbar (Quay lại) */
+        .report-toolbar { width: 100%; max-width: 960px; display: flex; justify-content: flex-start; margin-bottom: 15px; }
+        .toolbar-btn { color: #0F8A43; text-decoration: none; font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .toolbar-btn:hover { opacity: 0.8; }
+        .toolbar-btn img { width: 18px; height: 18px; }
+
+        /* Main Card */
+        .form-card { width: 100%; max-width: 960px; border: 1px solid #0F8A43; border-radius: 12px; padding: 25px 30px; background-color: white; margin-bottom: 30px; }
+        .form-section-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; color: #000; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 14.5px; color: #333; }
+        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #0F8A43; border-radius: 6px; font-size: 14.5px; outline: none; background-color: #ffffff; color: #000; pointer-events: none; }
+        
+        /* Khu vực hiển thị ảnh cây */
+        .image-display-box { width: 100%; border: 1px solid #0F8A43; border-radius: 6px; padding: 25px; text-align: center; margin-bottom: 25px; background-color: #ffffff; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .image-display-box img.preview { max-width: 100%; max-height: 300px; border-radius: 4px; object-fit: contain; display: none; }
+        .image-display-box img.placeholder-icon { width: 38px; margin-bottom: 8px; opacity: 0.5; }
+        .image-display-box p { font-size: 14.5px; color: #777; margin: 0; }
+
+        /* Bộ lọc & Tìm kiếm trong card */
+        .filter-section { margin-bottom: 15px; }
+        .filter-section h4 { font-size: 15px; font-weight: 500; margin-bottom: 10px; color: #000; }
+        .filter-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+        .search-box { flex: 2; min-width: 220px; position: relative; }
+        .search-box input { width: 100%; padding: 9px 12px 9px 32px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13.5px; outline: none; }
+        .search-box span { position: absolute; left: 10px; top: 9px; opacity: 0.5; font-size: 13.5px; }
+        .filter-select { flex: 1; min-width: 140px; padding: 9px 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 13.5px; outline: none; background-color: white; }
+
+        /* Bảng báo cáo sự cố của cây */
+        .table-wrapper { width: 100%; overflow-x: auto; margin-bottom: 20px; }
+        .report-table { width: 100%; border-collapse: collapse; }
+        .report-table th, .report-table td { padding: 13px 15px; text-align: left; font-size: 14px; border-bottom: 1px solid #e9ecef; vertical-align: middle; }
+        .report-table th { background-color: #EBF5F0; font-weight: 600; color: #333; }
+        .report-table tbody tr { transition: background 0.2s; cursor: pointer; }
+        .report-table tbody tr:hover { background-color: #f4faf6; }
+        .report-table tr:last-child td { border-bottom: none; }
+
+        /* Màu trạng thái */
+        .status-red { color: #e74c3c; font-weight: 500; }
+        .status-orange { color: #f39c12; font-weight: 500; }
+        .status-green { color: #0F8A43; font-weight: 500; }
+        .status-gray { color: #6c757d; font-weight: 500; }
+
+        /* Nút Nhận báo cáo nhanh trên dòng */
+        .btn-quick-accept {
+            background-color: #0F8A43;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+        .btn-quick-accept:hover { opacity: 0.85; }
+
+        /* Nút Xem vị trí trên bản đồ */
+        .btn-map { width: 100%; padding: 14px; border-radius: 8px; border: none; font-size: 16px; font-weight: 500; cursor: pointer; color: white; background-color: #0F8A43; transition: opacity 0.2s; }
+        .btn-map:hover { opacity: 0.9; }
+    </style>
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar">
+        <div class="sidebar-header" onclick="window.location.href='index.html'">
+            <img src="static/images/logo_co_mau.png" alt="Logo"> GreenEye
+        </div>
+        <ul class="nav-menu">
+            <a href="staff_home.html" class="nav-item active">
+                <img src="static/images/iconTrangchu.png" class="nav-icon"> Trang chủ
+            </a>
+            <a href="staff_map.html" class="nav-item">
+                <img src="static/images/iconBando.png" class="nav-icon"> Bản đồ
+            </a>
+            <a href="notifications.html" class="nav-item">
+                <img src="static/images/iconThongbao.png" class="nav-icon"> Thông báo
+            </a>
+            <div class="nav-item" onclick="toggleDropdown()">
+                <img src="static/images/iconTaikhoan.png" class="nav-icon"> Tài khoản
+            </div>
+            
+            <div class="nav-dropdown" id="accountDropdown">
+                <a href="staff_account.html" class="dropdown-item">Thông tin cá nhân</a>
+                <a href="change_password.html" class="dropdown-item">Đổi mật khẩu</a>
+                <a href="#" class="dropdown-item" style="color: #dc3545;" onclick="logout()">Đăng xuất</a>
+            </div>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        
+        <div class="top-bar">
+            <div class="user-info">
+                <img src="static/images/iconUser.png" alt="User">
+                <span id="display-name">Staff</span>
+            </div>
+            <div class="location-info">
+                <img src="static/images/iconLocation.png" alt="Location"> Thành phố Hồ Chí Minh
+            </div>
+        </div>
+
+        <div class="report-toolbar">
+            <a href="javascript:history.back()" class="toolbar-btn">
+                <img src="static/images/iconQuaylai.png" alt="<-"> Quay lại
+            </a>
+        </div>
+
+        <div class="form-card">
+            <!-- Phần 1: Thông tin cây -->
+            <div class="form-section-title">Thông tin cây</div>
+            
+            <div class="form-group">
+                <label>Mã cây</label>
+                <input type="text" id="tree_id" readonly>
+            </div>
+            <div class="form-group">
+                <label>Loài cây</label>
+                <input type="text" id="tree_species" readonly>
+            </div>
+            <div class="form-group">
+                <label>Trạng thái</label>
+                <input type="text" id="tree_status" readonly>
+            </div>
+            
+            <label style="font-size: 14.5px; color: #333; margin-bottom: 6px; display: block;">Hình ảnh cây</label>
+            <div class="image-display-box">
+                <img src="static/images/iconTaianhminhchung.png" class="placeholder-icon" id="placeholderIcon">
+                <p id="placeholderText">Hình ảnh cây</p>
+                <img src="" class="preview" id="treeImage">
+            </div>
+
+            <!-- Phần 2: Các báo cáo sự cố của cây -->
+            <div class="form-section-title">Các báo cáo sự cố của cây</div>
+
+            <div class="filter-section">
+                <h4>Bộ lọc & Tìm kiếm</h4>
+                <div class="filter-controls">
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" id="searchInput" placeholder="Tìm kiếm theo mã báo cáo hoặc mô tả..." onkeyup="filterReports()">
+                    </div>
+                    <select class="filter-select" id="typeFilter" onchange="filterReports()">
+                        <option value="all">Tất cả loại sự cố</option>
+                        <option value="Sâu bệnh">Sâu bệnh</option>
+                        <option value="Hư hại kết cấu">Hư hại kết cấu</option>
+                        <option value="Nguy hiểm">Nguy hiểm</option>
+                        <option value="QR">Lỗi QR</option>
+                    </select>
+                    <select class="filter-select" id="statusFilter" onchange="filterReports()">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="0">Chờ tiếp nhận</option>
+                        <option value="1">Đã tiếp nhận - Chờ xử lí</option>
+                        <option value="2">Đã xử lí</option>
+                        <option value="3">Đã bị từ chối</option>
+                        <option value="4">Đã bị huỷ</option>
+                    </select>
+                    <select class="filter-select" id="timeFilter" onchange="filterReports()">
+                        <option value="all">Tất cả thời gian</option>
+                        <option value="24h">Hôm nay (24h qua)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Loại sự cố</th>
+                            <th>Thời gian gửi báo cáo</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align: right;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="treeReportsBody">
+                        <tr><td colspan="5" style="text-align: center; color: #888;">Đang tải danh sách báo cáo...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="button" class="btn-map" onclick="viewOnMap()">Xem vị trí cây trên bản đồ</button>
+        </div>
+    </div>
+    <script src="toast.js"></script>
+    <script>
+        const token = sessionStorage.getItem('access_token');
+        if (!token) {
+            showToast("Vui lòng đăng nhập!", "error", "login.html");
+        }
+
+        function toggleDropdown() {
+            document.getElementById('accountDropdown').classList.toggle('show');
+        }
+        function logout() {
+            sessionStorage.removeItem('access_token');
+            window.location.href = 'index.html';
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const treeId = urlParams.get('id');
+
+        if (!treeId) {
+            showToast("Lỗi: Không tìm thấy ID cây.", "error", "staff_tree_list.html");
+        }
+
+        let treeReports = [];
+
+        // 1. Lấy tên Staff cho Top Bar
+        async function fetchProfile() {
+            try {
+                const res = await fetch('/api/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const profile = await res.json();
+                    if (profile.user_info && profile.user_info.fullname) {
+                        document.getElementById('display-name').innerText = profile.user_info.fullname;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // 2. Lấy thông tin chi tiết cây
+        async function fetchTreeDetail() {
+            try {
+                const response = await fetch(`/api/trees/${treeId}`);
+                if (response.ok) {
+                    const tree = await response.json();
+                    document.getElementById('tree_id').value = tree.tree_id || '';
+                    document.getElementById('tree_species').value = tree.tree_species_id || 'Chưa cập nhật';
+                    
+                    const statusInput = document.getElementById('tree_status');
+                    const codes = String(tree.tree_status || '0').split(',').map(s => s.trim()).filter(Boolean);
+
+                    const statusMap = {
+                        '0': 'Bình thường',
+                        '1': 'Sâu bệnh',
+                        '2': 'Hư hại kết cấu (Gãy cành, tróc vỏ)',
+                        '3': 'Nguy hiểm (Nghiêng, trốc gốc, nguy cơ đổ)',
+                        '4': 'QR bị mờ/mất, không quét được',
+                        '5': 'Sự cố khác'
+                    };
+
+                    if (codes.length === 0 || (codes.length === 1 && codes[0] === '0')) {
+                        statusInput.value = 'Bình thường';
+                        statusInput.style.color = '#0F8A43';
+                    } else {
+                    // Ghép tất cả các sự cố lại với nhau, cách nhau bằng dấu phẩy
+                    statusInput.value = codes.map(c => statusMap[c] || 'Khác').join(', ');
+                    // Ưu tiên màu Đỏ nếu có sự cố nặng (2, 3, 4, 5), ngược lại màu Cam (chỉ có 1)
+                    const hasSevere = codes.some(c => ['2', '3', '4', '5'].includes(c));
+                    statusInput.style.color = hasSevere ? '#e74c3c' : '#f39c12';
+                    }
+
+                    if (tree.tree_image) {
+                        document.getElementById('placeholderIcon').style.display = 'none';
+                        document.getElementById('placeholderText').style.display = 'none';
+                        const imgElem = document.getElementById('treeImage');
+                        imgElem.src = '' + tree.tree_image;
+                        imgElem.style.display = 'block';
+                    }
+                } else {
+                    showToast("Không tìm thấy thông tin cây.", "error");
+                }
+            } catch (error) {
+                showToast("Lỗi kết nối Backend khi tải thông tin cây.", "error");
+            }
+        }
+
+        // 3. Lấy danh sách báo cáo của cây này
+        async function fetchTreeReports() {
+            try {
+                const res = await fetch('/api/all_reports', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const allReports = await res.json();
+                    // Lọc ra các báo cáo thuộc đúng mã cây hiện tại
+                    treeReports = allReports.filter(r => String(r.tree_id) === String(treeId));
+
+                    const todayStr = new Date().toLocaleDateString('vi-VN');
+                    document.getElementById('timeFilter').options[1].text = `Hôm nay, ${todayStr}`;
+
+                    filterReports();
+                } else {
+                    document.getElementById('treeReportsBody').innerHTML = `<tr><td colspan="5" style="text-align: center; color: red;">Không thể tải danh sách báo cáo.</td></tr>`;
+                }
+            } catch (error) {
+                document.getElementById('treeReportsBody').innerHTML = `<tr><td colspan="5" style="text-align: center; color: red;">Lỗi kết nối Backend.</td></tr>`;
+            }
+        }
+
+        // 4. Render bảng báo cáo
+        function renderReports(reports) {
+            const tbody = document.getElementById('treeReportsBody');
+            tbody.innerHTML = '';
+
+            if (reports.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #888;">Cây này chưa có báo cáo sự cố nào phù hợp.</td></tr>`;
+                return;
+            }
+
+            reports.forEach(report => {
+                let type = report.description ? report.description.split(" - ")[0] : "Khác";
+                let timeSent = report.created_at ? new Date(report.created_at).toLocaleString('vi-VN') : "Vừa xong";
+                let statusVal = parseInt(report.status, 10);
+
+                let statusText = "Chờ tiếp nhận";
+                let statusClass = "status-red";
+                if (statusVal === 1) { statusText = "Đã tiếp nhận - Chờ xử lí"; statusClass = "status-orange"; }
+                else if (statusVal === 2) { statusText = "Đã xử lí"; statusClass = "status-green"; }
+                else if (statusVal === 3) { statusText = "Đã bị từ chối"; statusClass = "status-gray"; }
+                else if (statusVal === 4) { statusText = "Đã bị huỷ"; statusClass = "status-gray"; }
+
+                // Chỉ hiện nút "Nhận báo cáo" nếu trạng thái = 0
+                let actionBtnHtml = statusVal === 0
+                    ? `<button type="button" class="btn-quick-accept" onclick="quickAcceptReport(event, ${report.report_id})">Nhận báo cáo</button>`
+                    : ``;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${report.report_id}</td>
+                    <td>${type}</td>
+                    <td>${timeSent}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                    <td style="text-align: right;">${actionBtnHtml}</td>
+                `;
+
+                // Nhấn vào dòng để xem chi tiết báo cáo
+                tr.onclick = () => window.location.href = `staff_report_detail.html?id=${report.report_id}`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 5. Bộ lọc
+        function filterReports() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const typeVal = document.getElementById('typeFilter').value;
+            const statusVal = document.getElementById('statusFilter').value;
+            const timeVal = document.getElementById('timeFilter').value;
+
+            const now = new Date();
+            const past24h = new Date(now.getTime() - (24 * 60 * 60 * 1000));
+
+            const filtered = treeReports.filter(report => {
+                let textSearch = (report.report_id + " " + (report.description || "")).toLowerCase();
+                let matchSearch = textSearch.includes(searchVal);
+
+                let reportType = report.description ? report.description.split(" - ")[0] : "Khác";
+                let matchType = (typeVal === "all") || reportType.includes(typeVal);
+
+                let matchStatus = (statusVal === "all") || (String(report.status) === String(statusVal));
+
+                let matchTime = true;
+                if (timeVal === '24h') {
+                    matchTime = new Date(report.created_at) >= past24h;
+                }
+
+                return matchSearch && matchType && matchStatus && matchTime;
+            });
+
+            renderReports(filtered);
+        }
+
+        // 6. Nhận báo cáo nhanh (Chuyển trạng thái 0 -> 1)
+        async function quickAcceptReport(event, reportId) {
+            event.stopPropagation(); 
+
+            if (!confirm(`Bạn có chắc chắn muốn nhận báo cáo #${reportId} không?`)) return;
+
+            try {
+                const response = await fetch(`/api/reports/${reportId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: 1 })
+                });
+
+                if (response.ok) {
+                    showToast("Đã nhận báo cáo thành công!", "success");
+                    fetchTreeReports(); // Tải lại bảng để cập nhật trạng thái và ẩn nút
+                } else {
+                    const err = await response.json();
+                    showToast("Lỗi: " + (err.error || "Không thể nhận báo cáo"), "error");
+                }
+            } catch (error) {
+                showToast("Lỗi kết nối Backend.", "error");
+            }
+        }
+
+        function viewOnMap() {
+            window.location.href = `staff_map.html?focus_tree=${treeId}`;
+        }
+
+        window.onload = () => {
+            fetchProfile();
+            fetchTreeDetail();
+            fetchTreeReports();
+        };
+    </script>
+    <script src="notif_badge.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenEyes - Hệ thống quản lý cây xanh</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #ffffff; color: #333; }
+        
+        /* Navbar */
+        .navbar {
+            background-color: #0F8A43;
+            color: white;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo { font-size: 22px; font-weight: bold; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .navbar .logo img { height: 28px; object-fit: contain; } 
+        
+        /* Cụm menu bên phải */
+        .navbar-right { display: flex; align-items: center; gap: 40px; }
+        .navbar .nav-links { display: flex; gap: 40px; font-weight: 500; font-size: 15px; }
+        .navbar .nav-links a { color: white; text-decoration: none; cursor: pointer; transition: opacity 0.2s; }
+        .navbar .nav-links a:hover { opacity: 0.8; }
+        
+        .navbar .call-btn { border: 1px solid white; padding: 8px 24px; border-radius: 20px; font-size: 14px; cursor: pointer; transition: background 0.3s; }
+        .navbar .call-btn:hover { background-color: rgba(255,255,255,0.1); }
+
+        /* Main Content */
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 80px 120px;
+            min-height: calc(100vh - 120px);
+            background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('static/images/map_bg.png'); 
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .left-content { width: 50%; max-width: 550px; }
+        .left-content h1 { font-size: 28px; color: #0F8A43; margin-bottom: 20px; font-weight: 700; }
+        .left-content p { font-size: 15px; line-height: 1.6; margin-bottom: 40px; color: #333; }
+        
+        /* Buttons */
+        .btn-group { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 400px; }
+        .btn {
+            background-color: #0F8A43;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        
+        /* Cột ảnh minh họa bên phải */
+        .right-content { width: 45%; display: flex; justify-content: flex-end; }
+        .right-content img { width: 100%; max-width: 450px; object-fit: contain; }
+
+        /* Footer */
+        .footer {
+            background-color: #0F8A43;
+            color: white;
+            text-align: left;
+            padding: 15px 60px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    /* Nút Hamburger ẩn trên máy tính */
+        .menu-toggle {
+            display: none;
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1;
+        }
+
+        /* Responsive cho điện thoại (<= 768px) */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 14px 20px;
+                position: relative;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            /* Menu xổ xuống màu xanh lá bên phải giống Figma */
+            .navbar-right {
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0;
+                position: absolute;
+                top: 100%;
+                right: 0;
+                width: 210px;
+                background-color: #0F8A43;
+                padding: 10px 0 18px 0;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+                z-index: 1000;
+            }
+
+            .navbar-right.show {
+                display: flex;
+            }
+
+            .navbar .nav-links {
+                flex-direction: column;
+                gap: 0;
+                width: 100%;
+            }
+
+            .navbar .nav-links a {
+                padding: 12px 24px;
+                width: 100%;
+                display: block;
+            }
+
+            .navbar .nav-links a:hover {
+                background-color: rgba(255, 255, 255, 0.12);
+            }
+
+            .navbar .call-btn {
+                border: none;
+                border-radius: 0;
+                padding: 12px 24px;
+                width: 100%;
+                font-size: 15px;
+                font-weight: 500;
+            }
+
+            /* Bố cục nội dung chính trên điện thoại */
+            .container {
+                flex-direction: column;
+                justify-content: center;
+                padding: 30px 24px 90px 24px;
+                min-height: calc(100vh - 60px);
+            }
+
+            .left-content {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .left-content h1 {
+                text-align: center;
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+
+            .left-content p {
+                text-align: center;
+                font-size: 14.5px;
+                margin-bottom: 28px;
+            }
+
+            .login-box h2 {
+                text-align: center;
+                font-size: 24px;
+            }
+
+            .btn-group {
+                max-width: 100%;
+            }
+
+            /* Ẩn hình minh họa bên phải */
+            .right-content {
+                display: none;
+            }
+
+            /* Footer gọn lại */
+            .footer {
+                padding: 12px 20px;
+                font-size: 12.5px;
+            }
+        }
+
+    </style>
+    
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="navbar">
+        <!-- Thay icon mặc định bằng file logo.svg -->
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="static/images/logo.png">
+            GreenEye
+        </div>
+
+        <div class="menu-toggle" onclick="toggleMobileMenu()">☰</div>
+        
+        <!-- Gom nhóm các thẻ bên phải lại -->
+        <div class="navbar-right" id="navbarRight">
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="#">Features</a>
+                <a href="#">About Us</a>
+                <a href="#">Contact</a>
+            </div>
+            <div class="call-btn">Call Us</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="left-content">
+            <h1>Hệ thống quản lí cây xanh đô thị</h1>
+            <p>Hệ thống quản lí cây xanh đô thị GreenEyes góp phần giúp cộng đồng cùng chung tay bảo vệ cảnh quan cây xanh đô thị, nắm bắt được hệ thống cây xanh trong đô thị, báo cáo và theo dõi các sự cố, vấn đề liên quan đến cây xanh.</p>
+            
+            <div class="btn-group">
+                <a href="#" class="btn" onclick="continueAsGuest(event)">Khách</a>
+                <a href="login.html" class="btn">Đăng nhập</a>
+                <a href="register.html" class="btn">Đăng kí</a>
+            </div>
+        </div>
+        <div class="right-content">
+            <img src="static/images/illustration.png" alt="GreenEyes Illustration">
+        </div>
+    </div>
+
+    <div class="footer">
+        Đồ án Tổng hợp - Công nghệ phần mềm - L07 - Nhóm 4
+    </div>
+
+    <script>
+        function continueAsGuest(e) {
+            e.preventDefault();
+            sessionStorage.removeItem('access_token'); // Xóa phiên đăng nhập cũ (nếu có)
+            window.location.href = 'citizen_home.html';
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('navbarRight').classList.toggle('show');
+        }
+
+    </script>
+    
+</body>
+</html>

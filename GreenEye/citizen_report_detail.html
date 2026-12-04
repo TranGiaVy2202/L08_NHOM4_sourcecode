@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Báo Cáo - GreenEyes</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; height: 100vh; overflow: hidden; background-color: #ffffff; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: #EBF5F0; display: flex; flex-direction: column; padding-top: 20px; border-right: 1px solid #e0e0e0; }
+        .sidebar-header { padding: 0 25px 30px 25px; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: bold; color: #0F8A43; cursor: pointer; }
+        .sidebar-header img { height: 30px; }
+        
+        .nav-menu { list-style: none; padding: 0 15px; flex: 1; }
+        .nav-item { padding: 12px 15px; display: flex; align-items: center; gap: 15px; color: #333; cursor: pointer; text-decoration: none; font-weight: 500; font-size: 15.5px; border-radius: 8px; margin-bottom: 5px; transition: background 0.2s; }
+        .nav-item:hover { background-color: #dcece3; }
+        .nav-item.active { background-color: #DDEBE3; color: #000; }
+        .nav-icon { width: 22px; height: 22px; object-fit: contain; }
+        /* CSS cho Dropdown Menu */
+        .nav-dropdown { display: none; flex-direction: column; padding-left: 52px; margin-bottom: 5px; }
+        .nav-dropdown.show { display: flex; }
+        .dropdown-item { padding: 8px 0; color: #555; text-decoration: none; font-size: 14.5px; transition: color 0.2s; }
+        .dropdown-item:hover { color: #0F8A43; }
+        .dropdown-item.active { font-weight: bold; color: #0F8A43; }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 30px 50px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        
+        /* Top Bar */
+        .top-bar { width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .user-info { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; color: #000; }
+        .user-info img { width: 30px; height: 30px; }
+        .location-info { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #000; background-color: #F0F2F1; padding: 8px 16px; border-radius: 20px; }
+        .location-info img { width: 18px; height: 18px; }
+
+        /* Toolbar (Quay lại) */
+        .report-toolbar { width: 100%; max-width: 900px; display: flex; justify-content: flex-start; margin-bottom: 15px; }
+        .toolbar-btn { color: #0F8A43; text-decoration: none; font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .toolbar-btn:hover { opacity: 0.8; }
+        .toolbar-btn img { width: 18px; height: 18px; }
+
+        /* Form Card */
+        .form-card { width: 100%; max-width: 900px; border: 1px solid #0F8A43; border-radius: 12px; padding: 25px 30px; background-color: white; }
+        .form-section-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; color: #000; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 14.5px; color: #333; }
+        /* Style cho input chỉ đọc (Readonly) */
+        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 14.5px; outline: none; background-color: #f8f9fa; color: #495057; cursor: not-allowed; }
+        
+        /* Khu vực hiển thị ảnh */
+        .image-display-box { width: 100%; border: 1px solid #ced4da; border-radius: 6px; padding: 10px; text-align: center; margin-bottom: 20px; background-color: #f8f9fa; min-height: 150px; display: flex; align-items: center; justify-content: center; }
+        .image-display-box img { max-width: 100%; max-height: 300px; border-radius: 4px; object-fit: contain; }
+
+        /* Nút Huỷ báo cáo */
+        .btn-cancel-report { width: 100%; padding: 14px; border-radius: 8px; border: none; font-size: 16px; font-weight: 500; cursor: pointer; color: white; background-color: #0F8A43; transition: opacity 0.2s; margin-top: 10px; }
+        .btn-cancel-report:hover { opacity: 0.9; }
+        .btn-cancel-report:disabled { background-color: #6c757d; cursor: not-allowed; opacity: 1; }
+    </style>
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar">
+        <div class="sidebar-header" onclick="window.location.href='index.html'">
+            <img src="static/images/logo.png" alt="Logo"> GreenEye
+        </div>
+        <ul class="nav-menu">
+            <a href="citizen_home.html" class="nav-item">
+                <img src="static/images/iconTrangchu.png" class="nav-icon"> Trang chủ
+            </a>
+            <a href="citizen_map.html" class="nav-item">
+                <img src="static/images/iconBando.png" class="nav-icon"> Bản đồ
+            </a>
+            <a href="notifications.html" class="nav-item" onclick="if(!sessionStorage.getItem('access_token')){event.preventDefault(); showToast('Vui lòng đăng nhập để xem thông báo', 'error');}">
+                <img src="static/images/iconThongbao.png" class="nav-icon"> Thông báo
+            </a>
+            <div class="nav-item active" onclick="toggleDropdown()">
+                <img src="static/images/iconTaikhoan.png" class="nav-icon"> Tài khoản
+            </div>
+            
+            <!-- Menu Dropdown -->
+            <div class="nav-dropdown" id="accountDropdown">
+                <a href="citizen_account.html" class="dropdown-item active">Thông tin cá nhân</a>
+                <a href="change_password.html" class="dropdown-item">Đổi mật khẩu</a>
+                <a href="#" class="dropdown-item" style="color: #dc3545;" onclick="logout()">Đăng xuất</a>
+            </div>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        
+        <div class="top-bar">
+            <div class="user-info">
+                <img src="static/images/iconUser.png" alt="User">
+                <span id="display-name">Citizen</span>
+            </div>
+            <div class="location-info">
+                <img src="static/images/iconLocation.png" alt="Location"> Thành phố Hồ Chí Minh
+            </div>
+        </div>
+
+        <!-- Toolbar (Quay lại) -->
+        <div class="report-toolbar">
+            <a href="citizen_my_reports.html" class="toolbar-btn">
+                <img src="static/images/iconQuaylai.png" alt="<-"> Quay lại
+            </a>
+        </div>
+
+        <!-- Form Chi tiết (Readonly) -->
+        <div class="form-card">
+            <div class="form-section-title">Thông tin báo cáo</div>
+            <div class="form-group">
+                <label>Mã báo cáo</label>
+                <input type="text" id="report_id" readonly>
+            </div>
+            <div class="form-group">
+                <label>Trạng thái</label>
+                <input type="text" id="report_status" readonly>
+            </div>
+
+            <div class="form-section-title" style="margin-top: 25px;">Thông tin sự cố</div>
+            <div class="form-group">
+                <label>Mã cây</label>
+                <input type="text" id="tree_id" readonly>
+            </div>
+            <div class="form-group">
+                <label>Loại sự cố / Mô tả</label>
+                <input type="text" id="description" readonly>
+            </div>
+            
+            <label style="font-size: 14.5px; color: #333; margin-bottom: 6px; display: block;">Hình ảnh minh chứng</label>
+            <div class="image-display-box">
+                
+                <img id="evidence_img" src="" alt="Đang tải hình ảnh...">
+            </div>
+
+            <div class="form-section-title">Thông tin cá nhân</div>
+            <div class="form-group">
+                <label>Họ và tên</label>
+                <input type="text" id="user_name" readonly>
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="text" id="user_phone" readonly>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="text" id="user_email" readonly>
+            </div>
+
+            <button id="cancelBtn" class="btn-cancel-report" onclick="cancelReport()">Huỷ Báo cáo</button>
+        </div>
+    </div>
+    <script src="toast.js"></script>
+    <script>
+        const token = sessionStorage.getItem('access_token');
+        if (!token) {
+            showToast("Vui lòng đăng nhập!", "error", "login.html");
+        }
+
+        // Lấy ID từ URL (VD: ?id=5)
+        const urlParams = new URLSearchParams(window.location.search);
+        const reportId = urlParams.get('id');
+
+        if (!reportId) {
+            showToast("Lỗi: Không tìm thấy ID báo cáo.", "error", "citizen_my_reports.html");
+        }
+
+        let currentStatus = -1;
+
+        // Tải dữ liệu chi tiết báo cáo
+        async function fetchReportDetail() {
+            try {
+                const response = await fetch(`/api/reports/${reportId}`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Điền dữ liệu vào Form
+                    document.getElementById('report_id').value = data.report_id || '';
+                    document.getElementById('tree_id').value = data.tree_id || '';
+                    document.getElementById('description').value = data.description || '';
+                    
+                    // Load thông tin user (Lấy từ bảng User do Backend trả về)
+                    document.getElementById('user_name').value = data.fullname || 'Không có';
+                    document.getElementById('user_phone').value = data.phone || 'Không có';
+                    document.getElementById('user_email').value = data.email || 'Không có';
+
+                    // Load ảnh (Cộng thêm IP server vào đường dẫn)
+                    if (data.visual_evidence) {
+                        document.getElementById('evidence_img').src = '' + data.visual_evidence;
+                    } else {
+                        document.getElementById('evidence_img').alt = "Không có hình ảnh minh chứng";
+                    }
+
+                    // Xử lý Trạng thái & Nút Huỷ
+                    currentStatus = parseInt(data.status, 10);
+                    const statusInput = document.getElementById('report_status');
+                    const cancelBtn = document.getElementById('cancelBtn');
+
+                    if (currentStatus === 0) {
+                        statusInput.value = "Chờ tiếp nhận";
+                        statusInput.style.color = "#f39c12"; // Cam
+                        statusInput.style.fontWeight = "bold";
+                        
+                    } else if (currentStatus === 1) {
+                        statusInput.value = "Đã tiếp nhận - Chờ xử lí";
+                        statusInput.style.color = "#3498db"; // Xanh dương
+                        statusInput.style.fontWeight = "bold";
+                        cancelBtn.disabled = true;
+                        cancelBtn.innerText = "Không thể huỷ đơn đã tiếp nhận";
+                    } else if (currentStatus === 2) {
+                        statusInput.value = "Đã xử lí";
+                        statusInput.style.color = "#0F8A43"; // Xanh lá
+                        statusInput.style.fontWeight = "bold";
+                        cancelBtn.disabled = true;
+                        cancelBtn.innerText = "Báo cáo đã xử lí xong";
+                    } else if (currentStatus === 3) {
+                        statusInput.value = "Đã bị từ chối";
+                        statusInput.style.color = "#e74c3c"; // Đỏ
+                        statusInput.style.fontWeight = "bold";
+                        cancelBtn.disabled = true;
+                        cancelBtn.innerText = "Đơn đã bị từ chối bởi cán bộ";
+                    } else if (currentStatus === 4) {
+                        statusInput.value = "Đã bị huỷ";
+                        statusInput.style.color = "#6c757d"; // Xám
+                        statusInput.style.fontWeight = "bold";
+                        cancelBtn.disabled = true;
+                        cancelBtn.innerText = "Báo cáo đã bị huỷ";
+                    }
+                } else {
+                    showToast("Không thể tải chi tiết báo cáo. Hoặc bạn không có quyền xem.", "error", "citizen_my_reports.html");
+                }
+            } catch (error) {
+                showToast("Lỗi kết nối Backend.", "error");
+            }
+        }
+
+        // Gọi API Huỷ Báo Cáo
+        async function cancelReport() {
+            if (currentStatus !== 0) {
+                showToast("Chỉ có thể huỷ báo cáo đang ở trạng thái Chờ tiếp nhận!", "error");
+                return;
+            }
+
+            const confirmCancel = confirm("Bạn có chắc chắn muốn huỷ báo cáo này không?");
+            if (!confirmCancel) return;
+
+            try {
+                const response = await fetch(`/api/reports/${reportId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    showToast("Đã huỷ báo cáo thành công", "success", "citizen_my_reports.html");
+                } else {
+                    const err = await response.json();
+                    showToast("Lỗi: " + (err.error || "Không thể huỷ"), "error");
+                }
+            } catch (error) {
+                showToast("Lỗi kết nối khi thử huỷ báo cáo.", "error");
+            }
+        }
+
+        function toggleDropdown() {
+            document.getElementById('accountDropdown').classList.toggle('show');
+        }
+
+        function logout() {
+            sessionStorage.removeItem('access_token');
+            window.location.href = 'index.html';
+        }
+
+        
+
+        // Chạy khi load trang
+        window.onload = fetchReportDetail;
+    </script>
+    <script src="notif_badge.js"></script>
+</body>
+</html>

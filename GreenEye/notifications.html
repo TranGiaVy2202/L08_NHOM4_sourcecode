@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông báo - GreenEyes</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; height: 100vh; overflow: hidden; background-color: #ffffff; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: #EBF5F0; display: flex; flex-direction: column; padding-top: 20px; border-right: 1px solid #e0e0e0; flex-shrink: 0; }
+        .sidebar-header { padding: 0 25px 30px 25px; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: bold; color: #0F8A43; cursor: pointer; }
+        .sidebar-header img { height: 30px; }
+
+        .nav-menu { list-style: none; padding: 0 15px; flex: 1; }
+        .nav-item { padding: 12px 15px; display: flex; align-items: center; gap: 15px; color: #333; cursor: pointer; text-decoration: none; font-weight: 500; font-size: 15.5px; border-radius: 8px; margin-bottom: 5px; transition: background 0.2s; }
+        .nav-item:hover { background-color: #dcece3; }
+        .nav-item.active { background-color: #DDEBE3; color: #000; }
+        .nav-icon { width: 22px; height: 22px; object-fit: contain; }
+
+        .nav-dropdown { display: none; flex-direction: column; padding-left: 52px; margin-bottom: 5px; }
+        .nav-dropdown.show { display: flex; }
+        .dropdown-item { padding: 8px 0; color: #555; text-decoration: none; font-size: 14.5px; transition: color 0.2s; }
+        .dropdown-item:hover { color: #0F8A43; }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 30px 50px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+
+        /* Top Bar */
+        .top-bar { width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-shrink: 0; }
+        .user-info { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; color: #000; }
+        .user-info img { width: 30px; height: 30px; }
+        .location-info { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #000; background-color: #F0F2F1; padding: 8px 16px; border-radius: 20px; }
+        .location-info img { width: 18px; height: 18px; }
+
+        /* Banner */
+        .notif-banner { background-color: #0F8A43; width: 100%; max-width: 900px; padding: 25px; border-radius: 12px; text-align: center; color: white; font-size: 32px; font-weight: bold; margin-bottom: 20px; flex-shrink: 0; }
+
+        /* Toolbar */
+        .notif-toolbar { width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-shrink: 0; }
+        .notif-count { font-size: 15px; color: #555; font-weight: 500; }
+        .btn-read-all { background-color: #EBF5F0; color: #0F8A43; border: 1px solid #0F8A43; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+        .btn-read-all:hover { background-color: #dcece3; }
+
+        /* Danh sách thông báo */
+        .notif-list { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px; flex-shrink: 0; }
+        .notif-card {
+            border: 1px solid #ced4da;
+            border-radius: 10px;
+            padding: 16px 20px;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .notif-card:hover { border-color: #0F8A43; box-shadow: 0 4px 12px rgba(15, 138, 67, 0.1); }
+        .notif-card.unread { background-color: #f2faf5; border-color: #0F8A43; }
+
+        .notif-body { flex: 1; }
+        .notif-title { font-size: 16px; font-weight: 600; color: #000; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+        .unread-dot { width: 9px; height: 9px; border-radius: 50%; background-color: #0F8A43; display: inline-block; }
+        .notif-message { font-size: 14.5px; color: #444; line-height: 1.5; margin-bottom: 6px; }
+        .notif-time { font-size: 13px; color: #888; }
+
+        .empty-state { text-align: center; color: #888; padding: 40px; border: 1px dashed #ced4da; border-radius: 10px; font-size: 15px; }
+    </style>
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar">
+        <div class="sidebar-header" onclick="window.location.href='index.html'">
+            <img src="static/images/logo_co_mau.png" alt="Logo"> GreenEye
+        </div>
+        <ul class="nav-menu">
+            <a id="nav-home" href="#" class="nav-item">
+                <img src="static/images/iconTrangchu.png" class="nav-icon"> Trang chủ
+            </a>
+            <a id="nav-map" href="#" class="nav-item">
+                <img src="static/images/iconBando.png" class="nav-icon"> Bản đồ
+            </a>
+            <a href="notifications.html" class="nav-item active">
+                <img src="static/images/iconThongbao.png" class="nav-icon"> Thông báo
+            </a>
+            <div class="nav-item" onclick="toggleDropdown()">
+                <img src="static/images/iconTaikhoan.png" class="nav-icon"> Tài khoản
+            </div>
+
+            <div class="nav-dropdown" id="accountDropdown">
+                <a id="nav-account" href="#" class="dropdown-item">Thông tin cá nhân</a>
+                <a href="change_password.html" class="dropdown-item">Đổi mật khẩu</a>
+                <a href="#" class="dropdown-item" style="color: #dc3545;" onclick="logout()">Đăng xuất</a>
+            </div>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="user-info">
+                <img src="static/images/iconUser.png" alt="User">
+                <span id="display-name">User Name</span>
+            </div>
+            <div class="location-info">
+                <img src="static/images/iconLocation.png" alt="Location"> Thành phố Hồ Chí Minh
+            </div>
+        </div>
+
+        <div class="notif-banner">Thông báo</div>
+
+        <div class="notif-toolbar">
+            <div class="notif-count" id="notifCount">Đang tải thông báo...</div>
+            <button class="btn-read-all" onclick="markAllRead()">Đánh dấu tất cả đã đọc</button>
+        </div>
+
+        <div class="notif-list" id="notifList">
+            <div class="empty-state">Đang tải dữ liệu...</div>
+        </div>
+    </div>
+    <script src="toast.js"></script>
+    <script>
+        const token = sessionStorage.getItem('access_token');
+        if (!token) {
+            showToast("Vui lòng đăng nhập để sử dụng tính năng Thông báo!", "error", "login.html");
+        }
+
+        let userRole = 'Citizen';
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            userRole = payload.role || 'Citizen';
+            if (userRole === 'Staff') {
+                document.getElementById('nav-home').href = 'staff_home.html';
+                document.getElementById('nav-map').href = 'staff_map.html';
+                document.getElementById('nav-account').href = 'staff_account.html';
+            } else {
+                document.getElementById('nav-home').href = 'citizen_home.html';
+                document.getElementById('nav-map').href = 'citizen_map.html';
+                document.getElementById('nav-account').href = 'citizen_account.html';
+            }
+        } catch (e) {}
+
+        function toggleDropdown() {
+            document.getElementById('accountDropdown').classList.toggle('show');
+        }
+
+        function logout() {
+            sessionStorage.removeItem('access_token');
+            window.location.href = 'index.html';
+        }
+
+        async function fetchProfile() {
+            try {
+                const res = await fetch('/api/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.user_info && data.user_info.fullname) {
+                        document.getElementById('display-name').innerText = data.user_info.fullname;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function fetchNotifications() {
+            try {
+                const res = await fetch('/api/notifications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401) {
+                    sessionStorage.removeItem('access_token');
+                    showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!", "error", "login.html");
+                    return;
+                }
+
+                if (res.ok) {
+                    const list = await res.json();
+                    renderNotifications(list);
+                } else {
+                    document.getElementById('notifList').innerHTML = `<div class="empty-state" style="color: red;">Lỗi tải danh sách thông báo.</div>`;
+                }
+            } catch (error) {
+                document.getElementById('notifList').innerHTML = `<div class="empty-state" style="color: red;">Không thể kết nối Backend.</div>`;
+            }
+        }
+
+        function renderNotifications(list) {
+            const container = document.getElementById('notifList');
+            const unreadCount = list.filter(n => !n.is_read).length;
+            document.getElementById('notifCount').innerText = `Tổng cộng: ${list.length} thông báo (${unreadCount} chưa đọc)`;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-state">Bạn chưa có thông báo nào.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            list.forEach(item => {
+                const isUnread = !item.is_read;
+                const timeStr = item.created_at ? new Date(item.created_at).toLocaleString('vi-VN') : '';
+
+                const card = document.createElement('div');
+                card.className = `notif-card ${isUnread ? 'unread' : ''}`;
+                card.innerHTML = `
+                    <div class="notif-body">
+                        <div class="notif-title">
+                            ${isUnread ? '<span class="unread-dot"></span>' : ''}
+                            ${item.title}
+                        </div>
+                        <div class="notif-message">${item.message}</div>
+                        <div class="notif-time">${timeStr}</div>
+                    </div>
+                `;
+
+                card.onclick = () => openNotification(item.notification_id, item.report_id, isUnread);
+                container.appendChild(card);
+            });
+        }
+
+        async function openNotification(notifId, reportId, isUnread) {
+            if (isUnread) {
+                try {
+                    await fetch(`/api/notifications/${notifId}/read`, {
+                        method: 'PUT',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                } catch (e) {}
+            }
+
+            if (reportId) {
+                const detailPage = (userRole === 'Staff') ? 'staff_report_detail.html' : 'citizen_report_detail.html';
+                window.location.href = `${detailPage}?id=${reportId}`;
+            } else {
+                fetchNotifications();
+            }
+        }
+
+        async function markAllRead() {
+            try {
+                const res = await fetch('/api/notifications/read-all', {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    if (typeof refreshNotifDot === 'function') refreshNotifDot();
+                    fetchNotifications();
+                }
+            } catch (e) {}
+        }
+
+        window.onload = () => {
+            fetchProfile();
+            fetchNotifications();
+        };
+    </script>
+    <script src="notif_badge.js"></script>
+</body>
+</html>
